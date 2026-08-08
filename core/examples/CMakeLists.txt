@@ -1,5 +1,5 @@
 #
-# (C) Copyright 2021-2023 Johns Hopkins University (JHU), All Rights Reserved.
+# (C) Copyright 2021-2026 Johns Hopkins University (JHU), All Rights Reserved.
 #
 # --- begin cisst license - do not edit ---
 #
@@ -9,7 +9,7 @@
 #
 # --- end cisst license ---
 
-cmake_minimum_required (VERSION 3.10)
+cmake_minimum_required (VERSION 3.16)
 project (sawJoystickExamples VERSION 1.1.0)
 
 # create a list of required cisst libraries
@@ -24,45 +24,31 @@ set (REQUIRED_CISST_LIBRARIES cisstCommon
                               cisstParameterTypesQt)
 
 # find cisst and make sure the required libraries have been compiled
-find_package (cisst 1.2.1 COMPONENTS ${REQUIRED_CISST_LIBRARIES})
+find_package (cisst 1.4.0 REQUIRED COMPONENTS ${REQUIRED_CISST_LIBRARIES})
 
-if (cisst_FOUND_AS_REQUIRED)
+# catkin/ROS paths
+cisst_is_catkin_build (sawJoystickExamples_IS_CATKIN_BUILT)
+if (sawJoystickExamples_IS_CATKIN_BUILT)
+  set (EXECUTABLE_OUTPUT_PATH "${CATKIN_DEVEL_PREFIX}/bin")
+endif ()
 
-  # load cisst configuration
-  include (${CISST_USE_FILE})
+# sawJoystick has been compiled within cisst, we should find it automatically
+find_package (sawJoystick REQUIRED)
 
-  # catkin/ROS paths
-  cisst_is_catkin_build (sawJoystickExamples_IS_CATKIN_BUILT)
-  if (sawJoystickExamples_IS_CATKIN_BUILT)
-    set (EXECUTABLE_OUTPUT_PATH "${CATKIN_DEVEL_PREFIX}/bin")
-  endif ()
+# sawJoystick configuration
+include_directories (${sawJoystick_INCLUDE_DIR})
+link_directories (${sawJoystick_LIBRARY_DIR})
 
-  # sawJoystick has been compiled within cisst, we should find it automatically
-  find_package (sawJoystick REQUIRED)
+add_executable (sawJoystickQtExample mainQt.cpp)
+set_property (TARGET sawJoystickQtExample PROPERTY FOLDER "sawJoystick")
 
-  if (sawJoystick_FOUND)
+# link against non cisst libraries and saw components
+target_link_libraries (sawJoystickQtExample
+                       ${sawJoystick_LIBRARIES}
+                       ${QT_LIBRARIES}
+                       ${cisst_LIBRARIES})
 
-    # sawJoystick configuration
-    include_directories (${sawJoystick_INCLUDE_DIR})
-    link_directories (${sawJoystick_LIBRARY_DIR})
-
-    add_executable (sawJoystickQtExample mainQt.cpp)
-    set_property (TARGET sawJoystickQtExample PROPERTY FOLDER "sawJoystick")
-
-    # link against non cisst libraries and saw components
-    target_link_libraries (sawJoystickQtExample
-                           ${sawJoystick_LIBRARIES}
-                           ${QT_LIBRARIES}
-                           )
-
-    # link against cisst libraries (and dependencies)
-    cisst_target_link_libraries (sawJoystickQtExample ${REQUIRED_CISST_LIBRARIES})
-
-    install (TARGETS sawJoystickQtExample COMPONENT sawJoystick-Examples
-             RUNTIME DESTINATION bin
-             LIBRARY DESTINATION lib
-             ARCHIVE DESTINATION lib)
-
-  endif (sawJoystick_FOUND)
-
-endif (cisst_FOUND_AS_REQUIRED)
+install (TARGETS sawJoystickQtExample COMPONENT sawJoystick-Examples
+         RUNTIME DESTINATION bin
+         LIBRARY DESTINATION lib
+         ARCHIVE DESTINATION lib)

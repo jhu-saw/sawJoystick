@@ -1,5 +1,5 @@
 #
-# (C) Copyright 2021-2024 Johns Hopkins University (JHU), All Rights Reserved.
+# (C) Copyright 2021-2026 Johns Hopkins University (JHU), All Rights Reserved.
 #
 # --- begin cisst license - do not edit ---
 #
@@ -9,7 +9,7 @@
 #
 # --- end cisst license ---
 
-cmake_minimum_required (VERSION 3.10)
+cmake_minimum_required (VERSION 3.16)
 project (sawJoystick VERSION 1.1.0)
 
 # create a list of required cisst libraries
@@ -19,61 +19,46 @@ set (REQUIRED_CISST_LIBRARIES cisstCommon
                               cisstMultiTask
                               cisstParameterTypes)
 
-find_package (cisst 1.2.1 REQUIRED ${REQUIRED_CISST_LIBRARIES})
+find_package (cisst 1.4.0 REQUIRED COMPONENTS ${REQUIRED_CISST_LIBRARIES})
 
-if (cisst_FOUND_AS_REQUIRED)
+# catkin/ROS paths
+cisst_set_output_path ()
 
-  # load cisst configuration
-  include (${CISST_USE_FILE})
+# create/configure file for find_package (sawJoystick)
+set (sawJoystick_INCLUDE_DIR
+     "${sawJoystick_SOURCE_DIR}/include"
+     "${sawJoystick_BINARY_DIR}/include")
+set (sawJoystick_HEADER_DIR "${sawJoystick_SOURCE_DIR}/include/sawJoystick")
+set (sawJoystick_LIBRARY_DIR "${LIBRARY_OUTPUT_PATH}")
+set (sawJoystick_LIBRARIES sawJoystick)
+include_directories (BEFORE ${sawJoystick_INCLUDE_DIR})
 
-  # catkin/ROS paths
-  cisst_set_output_path ()
+# add all config files for this component
+cisst_add_config_files (sawJoystick)
 
-  # create/configure file for find_package (sawJoystick)
-  set (sawJoystick_INCLUDE_DIR
-       "${sawJoystick_SOURCE_DIR}/include"
-       "${sawJoystick_BINARY_DIR}/include")
-  set (sawJoystick_HEADER_DIR "${sawJoystick_SOURCE_DIR}/include/sawJoystick")
-  set (sawJoystick_LIBRARY_DIR "${LIBRARY_OUTPUT_PATH}")
-  set (sawJoystick_LIBRARIES sawJoystick)
+configure_file ("${sawJoystick_SOURCE_DIR}/code/sawJoystickConfig.h.in"
+                "${sawJoystick_BINARY_DIR}/include/sawJoystick/sawJoystickConfig.h")
 
-  # create/configure file for find_package (sawJoystick)
-  set (sawJoystick_INCLUDE_DIR
-       "${sawJoystick_SOURCE_DIR}/include"
-       "${sawJoystick_BINARY_DIR}/include")
-  set (sawJoystick_HEADER_DIR "${sawJoystick_SOURCE_DIR}/include/sawJoystick")
-  set (sawJoystick_LIBRARY_DIR "${LIBRARY_OUTPUT_PATH}")
-  set (sawJoystick_LIBRARIES sawJoystick)
-  include_directories (${sawJoystick_INCLUDE_DIR} ${sawJoystick_BINARY_DIR})
+add_library (sawJoystick
+             ${sawJoystick_HEADER_DIR}/sawJoystickExport.h
+             code/mtsJoystick.cpp
+             ${sawJoystick_HEADER_DIR}/mtsJoystick.h)
 
-  # add all config files for this component
-  cisst_add_config_files (sawJoystick)
+set_target_properties (sawJoystick PROPERTIES
+                       VERSION ${sawJoystick_VERSION}
+                       FOLDER "sawJoystick")
 
-  configure_file ("${sawJoystick_SOURCE_DIR}/code/sawJoystickConfig.h.in"
-                  "${sawJoystick_BINARY_DIR}/include/sawJoystick/sawJoystickConfig.h")
+target_link_libraries (sawJoystick PUBLIC
+  ${cisst_LIBRARIES}
+)
 
-  add_library (sawJoystick
-               ${sawJoystick_HEADER_DIR}/sawJoystickExport.h
-               code/mtsJoystick.cpp
-               ${sawJoystick_HEADER_DIR}/mtsJoystick.h)
+# Install target for headers and library
+install (DIRECTORY "${sawJoystick_SOURCE_DIR}/include/sawJoystick"
+                   "${sawJoystick_BINARY_DIR}/include/sawJoystick"
+         DESTINATION include
+         COMPONENT sawJoystick-dev)
 
-  set_target_properties (sawJoystick PROPERTIES
-    VERSION ${sawJoystick_VERSION}
-    FOLDER "sawJoystick")
-
-  cisst_target_link_libraries (sawJoystick ${REQUIRED_CISST_LIBRARIES})
-
-  # Install target for headers and library
-  install (DIRECTORY "${sawJoystick_SOURCE_DIR}/include/sawJoystick"
-                     "${sawJoystick_BINARY_DIR}/include/sawJoystick"
-           DESTINATION include
-           COMPONENT sawJoystick-dev)
-
-  install (TARGETS sawJoystick COMPONENT sawJoystick
-           RUNTIME DESTINATION bin
-           LIBRARY DESTINATION lib
-           ARCHIVE DESTINATION lib)
-
-else (cisst_FOUND_AS_REQUIRED)
-  message ("Information: code in ${CMAKE_CURRENT_SOURCE_DIR} will not be compiled, it requires ${REQUIRED_CISST_LIBRARIES}")
-endif (cisst_FOUND_AS_REQUIRED)
+install (TARGETS sawJoystick COMPONENT sawJoystick
+         RUNTIME DESTINATION bin
+         LIBRARY DESTINATION lib
+         ARCHIVE DESTINATION lib)

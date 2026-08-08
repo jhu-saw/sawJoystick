@@ -1,5 +1,5 @@
 #
-# (C) Copyright 2021-2024 Johns Hopkins University (JHU), All Rights Reserved.
+# (C) Copyright 2021-2026 Johns Hopkins University (JHU), All Rights Reserved.
 #
 # --- begin cisst license - do not edit ---
 #
@@ -9,7 +9,7 @@
 #
 # --- end cisst license ---
 
-cmake_minimum_required (VERSION 3.10)
+cmake_minimum_required (VERSION 3.16)
 project (joystick VERSION 1.1.0)
 
 # first test for ROS1
@@ -53,54 +53,38 @@ set (REQUIRED_CISST_LIBRARIES
   cisstMultiTask
   cisstMultiTaskQt
   cisstParameterTypes
-  cisstParameterTypesQt
-  cisstQt)
+  cisstParameterTypesQt)
 
-find_package (cisst 1.2.1 REQUIRED ${REQUIRED_CISST_LIBRARIES})
+find_package (cisst 1.4.0 REQUIRED COMPONENTS ${REQUIRED_CISST_LIBRARIES})
 
-if (cisst_FOUND_AS_REQUIRED)
+# set paths
+cisst_set_output_path ()
 
-  # load cisst configuration
-  include (${CISST_USE_FILE})
+# sawJoystick has been compiled within cisst, we should find it automatically
+find_package (sawJoystick 1.1.0 REQUIRED)
 
-  # set paths
-  cisst_set_output_path ()
+# sawJoystick configuration
+include_directories (${sawJoystick_INCLUDE_DIR} ${joystick_SOURCE_DIR})
+link_directories (${sawJoystick_LIBRARY_DIR})
 
-  # sawJoystick has been compiled within cisst, we should find it automatically
-  find_package (sawJoystick 1.1.0 REQUIRED)
+add_executable (joystick joystick.cpp)
 
-  if (sawJoystick_FOUND)
+# link against non cisst libraries and saw components
+target_link_libraries (joystick
+  ${sawJoystick_LIBRARIES}
+  ${catkin_LIBRARIES}
+  ${cisst_LIBRARIES})
 
-    # sawJoystick configuration
-    include_directories (${sawJoystick_INCLUDE_DIR} ${joystick_SOURCE_DIR})
-    link_directories (${sawJoystick_LIBRARY_DIR})
+install (TARGETS joystick
+  LIBRARY DESTINATION lib/${PROJECT_NAME}
+  RUNTIME DESTINATION lib/${PROJECT_NAME}
+  LIBRARY DESTINATION lib
+  INCLUDES DESTINATION include)
 
-    add_executable (joystick joystick.cpp)
-
-    # link against non cisst libraries and saw components
-    target_link_libraries (joystick
-      ${sawJoystick_LIBRARIES}
-      ${catkin_LIBRARIES})
-
-    # link against cisst libraries (and dependencies)
-    cisst_target_link_libraries (joystick ${REQUIRED_CISST_LIBRARIES})
-
-    install (TARGETS joystick
-      LIBRARY DESTINATION lib/${PROJECT_NAME}
-      RUNTIME DESTINATION lib/${PROJECT_NAME}
-      LIBRARY DESTINATION lib
-      INCLUDES DESTINATION include)
-
-    if (ROS_VERSION EQUAL 2)
-      ament_target_dependencies (
-        joystick
-        ${ROS2_depends}
-        )
-      ament_package ()
-    endif ()
-
-  endif (sawJoystick_FOUND)
-
-else (cisst_FOUND_AS_REQUIRED)
-  message ("Information: code in ${CMAKE_CURRENT_SOURCE_DIR} will not be compiled, it requires ${REQUIRED_CISST_LIBRARIES}")
-endif (cisst_FOUND_AS_REQUIRED)
+if (ROS_VERSION EQUAL 2)
+  ament_target_dependencies (
+    joystick
+    ${ROS2_depends}
+    )
+  ament_package ()
+endif ()
