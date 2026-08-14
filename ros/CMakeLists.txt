@@ -55,7 +55,7 @@ set (REQUIRED_CISST_LIBRARIES
   cisstParameterTypes
   cisstParameterTypesQt)
 
-find_package (cisst 1.4.0 REQUIRED COMPONENTS ${REQUIRED_CISST_LIBRARIES})
+find_package (cisst 1.5 REQUIRED COMPONENTS ${REQUIRED_CISST_LIBRARIES})
 
 # set paths
 cisst_set_output_path ()
