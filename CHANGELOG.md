@@ -1,6 +1,14 @@
 Change log
 ==========
 
+1.2.0 (TBD)
+===========
+
+* New features:
+  * Added `colcon.pkg` so the core library can build without the ROS node.
+* Build:
+  * Updated ROS support to use `cisst_ral` and simplified CMake configuration.
+
 1.1.0 (2024-01-04)
 ==================
 
