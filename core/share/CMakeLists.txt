@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT OR LicenseRef-CISST
+
 cmake_minimum_required (VERSION 3.10)
 project(saw_joystick_config VERSION 1.2.0)
 
